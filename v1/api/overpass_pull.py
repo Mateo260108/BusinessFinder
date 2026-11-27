@@ -17,7 +17,7 @@ def pull_list_from_api(iso_code):
     out center;
     """
     headers = {
-        "User-Agent": f"BuscadorHoteles/1.1 ({contact_email})"
+        "User-Agent": f"BuscadorHoteles/1.6 ({contact_email})"
     }
 
     for tries in range(5):
