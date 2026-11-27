@@ -1,1 +1,0 @@
-print("Este es el primer archivo de Python.")
