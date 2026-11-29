@@ -1,30 +1,18 @@
-# ACERCA DEL PROYECTO / ABOUT THE PROJECT
+# Acerca del proyecto - ES
 
-## Introducción / Introduction
+## Introducción
 
-#### (ES)
 Esta herramienta nació a partir de la idea de una ayuda para conseguir contactos en gran cantidad. El uso principal era (y sigue siendo) el encontrar contactos a los que proponer ofertas de trabajo. Por supuesto, también puede ser usado para otras muchas funciones, aunque eso ya depende del usuario.
 
 Cabe aclarar que en ningún momento animo ni incito a utilizar este proyecto como manera de spam para las compañías o locales. No apoyo ese tipo de prácticas y no fue para lo que fue construida esta herramienta.
 
-#### (EN)
-This tool was born from the idea of helping to gather contacts in large quantities. Its main purpose was (and still is) to find contacts to send job offers to. Of course, it can also be used for many other purposes, though that is entirely up to the user.
-
-It should be clarified that at no point do I encourage or incite using this project as a way to spam companies or local businesses. I do not support such practices, and that is not what this tool was built for.
-
 ## V1
 
-#### (ES)
 El proyecto se divide en 3 versiones principales: v1, v2 y v3. De momento, sólamente la v1 está bajo funcionamiento, mientras que la v2 y la v3 quedan como planes a futuros, siendo la v2 la próxima gran actualización, la cual transformará toda la estructura del proyecto en un .html con una interfaz más agradable para el usuario. 
 
 La v1 se encarga principalmente de poner el proyecto a dar sus primeros pasos. La idea es que termine con las actualizaciones en esta versión una vez se puedan realizar todas las acciones que hay planeadas por implementar. 
 
-#### (EN)
-The project is divided into 3 main versions: v1, v2, and v3. At the moment, only v1 is operational, while v2 and v3 remain as future plans—with v2 being the next major update, which will transform the entire project structure into an `.html` file with a more user-friendly interface.
-
-v1 is primarily focused on getting the project off the ground. The idea is to wrap up updates for this version once all the planned features have been implemented.
-
-## Estructura / Structure
+## Estructura
 
 ```text
 ├── api/
@@ -51,9 +39,8 @@ v1 is primarily focused on getting the project off the ground. The idea is to wr
 └── requirements.txt
 ```
 
-## Funcionamiento / How it works
+## Funcionamiento
 
-#### (ES)
 ```text
 api/
 ├── overpass_pull.py: mediante .env ,el link para la API de OpenStreetMap y una solicitud en formato Overpass QL consigue la lista con  
@@ -97,7 +84,68 @@ requirements.txt: archivo con todas las librerías externas utilizadas
 
 En caso de querer utilizarlo para un test rápido, simplemente hay que copiar la estructura del proyecto y ejecutar main.py. Hay una serie de parámetros por defecto que se pueden modificar si se desea
 
-#### (EN)
+## Próximas actualizaciones
+
+`#v1.7` -> Introducción de la parametrización de categorías (supermercados, hoteles, alfarerías, ...)
+
+`#v1.8` -> Introducción a la selección por territorio. Esta selección no sólo sería de países, sino de cualquier región administrativa: provincias, condados, municipios ...
+
+`#v1.9` -> Interfaz multilenguaje, la cual se adapta al idioma del usuario
+
+`#v2` -> MODELO WEB. HTML local el cual implemente todo el proyecto
+
+## Limitaciones
+
+Este proyecto presenta algunas limitaciones. Como es una herramienta nacida de una necesidad personal, no hay planes para expandirlo a otros países más allá de los ya introducidos en config.json. Esto se debe a que cada país posee no solo lenguas diferentes, sino que también presenta una división administrativa diferente, lo que aumenta la cantidad de trabajo significativamente. Si alguien quiere añadir más territorios, tiene total libertad de copiar las bases de datos* y añadir ahí las relaciones entre áreas administrativas, prefijos telefónicos, idiomas... 
+
+*\*de momento no existen las bases de datos sobre las áreas: son una implementación a futuro que se realizará en la v1.8*
+
+
+
+
+# About the project - EN
+
+## Introduction
+
+This tool was born from the idea of helping to gather contacts in large quantities. Its main purpose was (and still is) to find contacts to send job offers to. Of course, it can also be used for many other purposes, though that is entirely up to the user.
+
+It should be clarified that at no point do I encourage or incite using this project as a way to spam companies or local businesses. I do not support such practices, and that is not what this tool was built for.
+
+## V1
+
+The project is divided into 3 main versions: v1, v2, and v3. At the moment, only v1 is operational, while v2 and v3 remain as future plans—with v2 being the next major update, which will transform the entire project structure into an `.html` file with a more user-friendly interface.
+
+v1 is primarily focused on getting the project off the ground. The idea is to wrap up updates for this version once all the planned features have been implemented.
+
+## Structure
+
+```text
+├── api/
+│   ├── __init__.py
+│   └── overpass_pull.py        
+├── core/
+│   ├── __init__.py
+│   ├── config.py               
+│   ├── scraping.py             
+│   └── save_and_order.py       
+├── utils/
+│   ├── __init__.py
+│   ├── chain_splitter.py       
+│   ├── geofilter.py            
+│   ├── mailer.py               
+│   └── translating.py          
+├── storage/
+│   ├── translation_cache.json  
+│   └── universal_terms.json   
+├── output/                     
+├── main.py                     
+├── config.json                 
+├── .env.example                
+└── requirements.txt
+```
+
+## How it works
+
 ```text
 api/
 ├── overpass_pull.py: using .env, the OpenStreetMap API link, and an Overpass QL formatted request, it retrieves the list of 
@@ -141,18 +189,8 @@ requirements.txt: file containing all external libraries used.
 
 If you want to use it for a quick test, simply copy the project structure and run `main.py`. There is a set of default parameters that can be modified if desired.
 
-## Próximas actualizaciones / Next updates
+## Next updates
 
-#### (ES)
-`#v1.7` -> Introducción de la parametrización de categorías (supermercados, hoteles, alfarerías, ...)
-
-`#v1.8` -> Introducción a la selección por territorio. Esta selección no sólo sería de países, sino de cualquier región administrativa: provincias, condados, municipios ...
-
-`#v1.9` -> Interfaz multilenguaje, la cual se adapta al idioma del usuario
-
-`#v2` -> MODELO WEB. HTML local el cual implemente todo el proyecto
-
-#### (EN)
 `#v1.7` -> Introduction of category parameterization (supermarkets, hotels, potteries, ...)
 
 `#v1.8` -> Introduction of territory selection. This selection will cover not only countries, but any administrative region: provinces, counties, municipalities...
@@ -161,14 +199,8 @@ If you want to use it for a quick test, simply copy the project structure and ru
 
 `#v2` -> WEB MODEL. Local HTML implementing the entire project
 
-## Limitaciones / Limitations
+## Limitations
 
-#### (ES)
-Este proyecto presenta algunas limitaciones. Como es una herramienta nacida de una necesidad personal, no hay planes para expandirlo a otros países más allá de los ya introducidos en config.json. Esto se debe a que cada país posee no solo lenguas diferentes, sino que también presenta una división administrativa diferente, lo que aumenta la cantidad de trabajo significativamente. Si alguien quiere añadir más territorios, tiene total libertad de copiar las bases de datos* y añadir ahí las relaciones entre áreas administrativas, prefijos telefónicos, idiomas... 
-
-*\*de momento no existen las bases de datos sobre las áreas: son una implementación a futuro que se realizará en la v1.8*
-
-#### (EN)
 This project has some limitations. Since it is a tool born out of a personal need, there are no plans to expand it to other countries beyond those already included in `config.json`. This is because each country not only has different languages, but also different administrative divisions, which significantly increases the workload. If anyone wants to add more territories, they are completely free to copy the databases* and add the relationships between administrative areas, phone prefixes, languages, etc.
 
 *\*currently, the area databases do not exist: they are a future implementation to be rolled out in v1.8*
