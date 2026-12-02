@@ -207,5 +207,11 @@
   "en|fr|disconnected": "disconnected",
   "en|it|winterthur": "winterthur",
   "en|de|winterthur": "winterthur",
-  "en|fr|winterthur": "winterthur"
+  "en|fr|winterthur": "winterthur",
+  "es|ca|ambiente": "ambiente",
+  "es|eu|ambiente": "ambiente",
+  "es|en|ambiente": "ambiente",
+  "es|ca|trabajo": "trabajo",
+  "es|eu|trabajo": "trabajo",
+  "es|en|trabajo": "trabajo"
 }

@@ -4,15 +4,15 @@ import time
 
 contact_email = os.getenv("USER_EMAIL", "generic_user@example.com")
 
-def pull_list_from_api(iso_code):
+def pull_list_from_api():
     url = "https://overpass-api.de/api/interpreter"
     query = f"""
     [out:json][timeout:600];
-    area["ISO3166-1"="{iso_code.upper()}"][admin_level=2]->.searchArea;
+    area["name:es"="Alicante"]->.searchArea;
     (
-      nwr(area.searchArea)["tourism"="hostel"];
-      nwr(area.searchArea)["tourism"="hotel"];
-      nwr(area.searchArea)["tourism"="guest_house"];
+    node["amenity"="cafe"](area.searchArea);
+    way["amenity"="cafe"](area.searchArea);
+    relation["amenity"="cafe"](area.searchArea);
     );
     out center;
     """
@@ -39,7 +39,7 @@ def pull_list_from_api(iso_code):
                         "name": tags.get("name", ""),
                         "lat": lat,
                         "lon": lon,
-                        "category": tags.get("tourism", ""),
+                        "category": tags.get("amenity") or tags.get("tourism") or "",
                         "web": tags.get("contact:website") or tags.get("website") or "",
                         "email": tags.get("contact:email") or tags.get("email") or "",
                         "phone": tags.get("contact:phone") or tags.get("phone") or "",

@@ -135,7 +135,6 @@ def filter_results(all_places):
     }
 
 def scrape_place(session, place, idx, total, keyword_list, negative_keyword_list, local_langs, phone_prefix):
-
     url = (place.get("web") or "").strip()
     if url and not url.startswith(("http://", "https://")):
         url = "https://" + url
@@ -147,32 +146,16 @@ def scrape_place(session, place, idx, total, keyword_list, negative_keyword_list
     except requests.exceptions.RequestException as e:
         with print_lock:
             print(f"[{idx}/{total}] {name} -> {url} ... Error ({e})")
-        return None
+        return None  # Al fallar, se conservará el 'place' original de all_places
 
     if resp.status_code != 200:
         with print_lock:
             print(f"[{idx}/{total}] {name} -> {url} ... HTTP {resp.status_code}")
         return None
 
-    had_contact = bool((place.get("email") or "").strip() or (place.get("phone") or "").strip())
-
     email = extract_clean_email(resp.text, local_langs)
     phone = extract_phone_number(resp.text, phone_prefix=phone_prefix)
     socials = extract_clean_socials(resp.text)
-
-    has_any_data = any([
-        had_contact,
-        email,
-        phone,
-        socials["instagram"],
-        socials["facebook"],
-        socials["linkedin"],
-    ])
-
-    if not has_any_data:
-        with print_lock:
-            print(f"[{idx}/{total}] {name} -> {url} ... No contacts or socials found.")
-        return None
 
     place_copy = dict(place)
     if email:
@@ -207,7 +190,6 @@ def build_session(pool_size=64):
     return session
 
 def scrape_and_merge(
-    iso_code,
     relevant_keywords=None,
     irrelevant_keywords=None,
     local_langs=None,
@@ -216,14 +198,13 @@ def scrape_and_merge(
 ):
     keyword_list = [k.strip().lower() for k in (relevant_keywords or []) if k and k.strip()]
     negative_keyword_list = [k.strip().lower() for k in (irrelevant_keywords or []) if k and k.strip()]
-    all_places = pull_list_from_api(iso_code)
+    all_places = pull_list_from_api()
     if not all_places:
         return [], []
 
     grouped = filter_results(all_places)
     to_scrape = grouped["to_scrape"]
-    already_with_contact = grouped["already_with_contact"]
-    scraped_list = []
+    scraped_by_id = {}
 
     total = len(to_scrape)
     workers = max(1, min(max_workers, 64, total)) if total > 0 else 1
@@ -249,7 +230,9 @@ def scrape_and_merge(
                 for future in as_completed(futures):
                     result = future.result()
                     if result is not None:
-                        scraped_list.append(result)
+                        pid = (result.get("id") or "").strip()
+                        if pid:
+                            scraped_by_id[pid] = result
         finally:
             session.close()
 
@@ -257,8 +240,9 @@ def scrape_and_merge(
     seen_ids = set()
     finals = []
 
-    for place in (already_with_contact + scraped_list):
-        place_id = (place.get("id") or "").strip()
+    for base_place in all_places:
+        place_id = (base_place.get("id") or "").strip()
+        place = scraped_by_id.get(place_id, base_place)
         best_email = (place.get("email") or "").strip().lower()
 
         if place_id and place_id in seen_ids:

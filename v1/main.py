@@ -72,7 +72,7 @@ if __name__ == "__main__":
     t0 = time.perf_counter()
     input_lang = input("Input language code (e.g. es, en, is) [default: en]: ").strip().lower() or "en"
 
-    country_name = "Switzerland"
+    country_name = "Spain"
     country_info = data["countries"][country_name]
     iso = country_info["iso"]
     local_langs = [str(l).strip().lower() for l in country_info.get("lang", ["en"]) if str(l).strip()]
@@ -137,7 +137,6 @@ if __name__ == "__main__":
     # 4. Extracción Overpass + scraping + merge
     t0 = time.perf_counter()
     final_places, all_places = scrape_and_merge(
-        iso,
         relevant_keywords=user_keywords,
         irrelevant_keywords=negative_keywords,
         local_langs=local_langs,
