@@ -30,7 +30,9 @@ La v1 se encarga principalmente de poner el proyecto a dar sus primeros pasos. L
 │   ├── mailer.py               
 │   └── translating.py          
 ├── storage/
-│   ├── translation_cache.json  
+│   ├── categories_generator.py
+│   ├── categories.db
+│   ├── translation_cache.db  
 │   └── universal_terms.json   
 ├── output/                     
 ├── main.py                     
@@ -70,7 +72,9 @@ utils/
                     el que se va a buscar. Además, crea un caché con las traducciones de las keywords para ahorrar tiempo si el usuario vuelve a introducir los mismos inputs
 
 storage/
-├── translation_cache.json: el caché del que hablaba antes
+├── categories_generator.py: cambia el formato de las categorías a una base de datos
+├── categories.db: base de datos con las categorías a seleccionar
+├── translation_cache.db: el caché del que hablaba antes
 ├── universal_terms.json: traducciones ya hechas de discard_terms y max_priority a una serie de idiomas
 
 output/ -> carpeta donde terminan los resultados de las solicitudes
