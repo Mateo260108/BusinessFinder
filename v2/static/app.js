@@ -18,6 +18,7 @@ const state = {
   lastStatus: null,
   result: null,
   relevance: "everything",
+  email: "",
 };
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -413,7 +414,53 @@ function validate() {
 
 let pollTimer = null;
 
+async function loadSettings() {
+  try {
+    const settings = await api("/api/settings");
+    state.email = settings.email;
+  } catch {
+    state.email = "";
+  }
+  if (!state.email) openEmailDialog();
+}
+
+function openEmailDialog() {
+  const dialog = $("#emailDialog");
+  $("#emailInput").value = state.email;
+  $("#emailError").hidden = true;
+  if (!dialog.open) dialog.showModal();
+  $("#emailInput").focus();
+}
+
+async function saveEmail(event) {
+  event.preventDefault();
+  const email = $("#emailInput").value.trim();
+  try {
+    const settings = await api("/api/settings", { method: "POST", body: { email } });
+    state.email = settings.email;
+    $("#emailDialog").close();
+  } catch {
+    $("#emailError").hidden = false;
+    $("#emailInput").focus();
+  }
+}
+
+function setupEmail() {
+  $("#emailForm").addEventListener("submit", saveEmail);
+  $("#emailDialog").addEventListener("cancel", (event) => {
+    if (!state.email) event.preventDefault();
+  });
+  $("#emailDialog").addEventListener("close", () => {
+    if (!state.email) setTimeout(openEmailDialog, 0);
+  });
+  $("#changeEmail").addEventListener("click", openEmailDialog);
+}
+
 async function startSearch() {
+  if (!state.email) {
+    openEmailDialog();
+    return;
+  }
   const problem = validate();
   const notice = $("#runNotice");
   if (problem) {
@@ -447,6 +494,13 @@ async function startSearch() {
     state.job = job_id;
     pollJob();
   } catch (e) {
+    if (e.message === "no_email") {
+      state.email = "";
+      $("#progress").hidden = true;
+      $("#runButton").hidden = false;
+      openEmailDialog();
+      return;
+    }
     showError(e.message === "busy" ? "busy" : "network");
   }
 }
@@ -562,6 +616,7 @@ async function init() {
   setupSectors();
   setupWords();
   setupColumns();
+  setupEmail();
   $("#runButton").addEventListener("click", startSearch);
   $("#retryButton").addEventListener("click", startSearch);
   $("#newSearch").addEventListener("click", newSearch);
@@ -575,6 +630,7 @@ async function init() {
 
   await Promise.all([loadCountries(), loadSectors()]);
   applyI18n();
+  await loadSettings();
 }
 
 init();

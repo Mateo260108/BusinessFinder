@@ -1,4 +1,5 @@
 import os
+import re
 import sqlite3
 import threading
 import time
@@ -7,10 +8,11 @@ import uuid
 import webbrowser
 from pathlib import Path
 
-from dotenv import load_dotenv
+from dotenv import load_dotenv, set_key
 
 base_dir = Path(__file__).resolve().parent
-load_dotenv(base_dir / ".env") or load_dotenv(base_dir.parent / "v1" / ".env")
+env_file = base_dir / ".env"
+load_dotenv(env_file) or load_dotenv(base_dir.parent / "v1" / ".env")
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
@@ -24,6 +26,7 @@ from pipeline import run_search, SearchError, output_dir
 ui_langs = ("en", "es", "fr", "it", "de")
 categories_db = base_dir / "storage" / "categories.db"
 static_dir = base_dir / "static"
+email_pattern = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 app = FastAPI(title="BusinessFinder")
 
@@ -138,8 +141,40 @@ def run_job(job_id, params):
         update_job(job_id, status="error", error="unexpected", finished=time.time())
 
 
+def valid_email(email):
+    return bool(email_pattern.match(email)) and not email.endswith("@example.com")
+
+
+def current_email():
+    email = os.getenv("USER_EMAIL", "").strip()
+    return email if valid_email(email) else ""
+
+
+class EmailSetting(BaseModel):
+    email: str
+
+
+@app.get("/api/settings")
+def get_settings():
+    email = current_email()
+    return {"email": email, "configured": bool(email)}
+
+
+@app.post("/api/settings")
+def save_settings(body: EmailSetting):
+    email = body.email.strip()
+    if not valid_email(email):
+        raise HTTPException(400, "invalid_email")
+    env_file.touch(exist_ok=True)
+    set_key(str(env_file), "USER_EMAIL", email, quote_mode="never")
+    os.environ["USER_EMAIL"] = email
+    return {"email": email, "configured": True}
+
+
 @app.post("/api/search")
 def start_search(body: SearchRequest):
+    if not current_email():
+        raise HTTPException(400, "no_email")
     with jobs_lock:
         if any(j["status"] == "running" for j in jobs.values()):
             raise HTTPException(409, "busy")
