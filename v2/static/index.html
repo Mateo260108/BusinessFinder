@@ -198,6 +198,12 @@
               <div class="file-icon"><svg viewBox="0 0 64 80" aria-hidden="true"><path d="M8 2h34l20 20v50a6 6 0 0 1-6 6H8a6 6 0 0 1-6-6V8a6 6 0 0 1 6-6Z" /><path d="M42 2v14a6 6 0 0 0 6 6h14" /></svg><span>CSV</span></div>
               <p class="file-name" data-i18n="result.csv"></p>
               <p class="file-meta" id="csvMeta"></p>
+              <div class="segmented" id="csvRelevance" role="radiogroup" data-i18n-aria="result.filter.label" hidden>
+                <button type="button" role="radio" data-value="everything" data-i18n="result.filter.everything"></button>
+                <button type="button" role="radio" data-value="no_excluded" data-i18n="result.filter.no_excluded"></button>
+                <button type="button" role="radio" data-value="relevant" data-i18n="result.filter.relevant"></button>
+              </div>
+              <p class="segmented-hint" id="csvRelevanceHint" hidden></p>
               <label class="check small-check">
                 <input type="checkbox" id="csvEmpty" checked><span class="check-box"></span><span data-i18n="result.csv.empty"></span>
               </label>
@@ -216,7 +222,10 @@
     </section>
   </main>
 
-  <footer class="footer"><p data-i18n="footer"></p></footer>
+  <footer class="footer">
+    <p class="footer-contact"><span data-i18n="footer.contact"></span> <a href="mailto:mhoek.contact@gmail.com">mhoek.contact@gmail.com</a></p>
+    <p data-i18n="footer"></p>
+  </footer>
 
   <script src="/static/i18n.js"></script>
   <script src="/static/app.js"></script>

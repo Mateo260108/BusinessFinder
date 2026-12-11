@@ -17,6 +17,7 @@ const state = {
   job: null,
   lastStatus: null,
   result: null,
+  relevance: "everything",
 };
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -73,6 +74,7 @@ function applyI18n() {
   $$("[data-i18n]").forEach((el) => (el.textContent = t(el.dataset.i18n)));
   $$("[data-i18n-html]").forEach((el) => (el.innerHTML = t(el.dataset.i18nHtml)));
   $$("[data-i18n-placeholder]").forEach((el) => (el.placeholder = t(el.dataset.i18nPlaceholder)));
+  $$("[data-i18n-aria]").forEach((el) => el.setAttribute("aria-label", t(el.dataset.i18nAria)));
   $("#langCurrent").textContent = state.lang.toUpperCase();
   renderLangMenu();
   renderCountryOptions();
@@ -497,11 +499,23 @@ function renderResults() {
   const r = state.result;
   if (!r) return;
   const withEmpty = $("#csvEmpty").checked;
-  const csv = withEmpty ? r.csv.all : r.csv.filled;
+  const filters = r.filters || {};
+  const available = { everything: true, no_excluded: !!filters.no_excluded, relevant: !!filters.relevant };
+  if (!available[state.relevance]) state.relevance = "everything";
+  const showFilter = available.no_excluded || available.relevant;
+  $("#csvRelevance").hidden = !showFilter;
+  $("#csvRelevanceHint").hidden = !showFilter;
+  $$("#csvRelevance button").forEach((button) => {
+    const value = button.dataset.value;
+    button.disabled = !available[value];
+    button.setAttribute("aria-checked", String(value === state.relevance));
+  });
+  $("#csvRelevanceHint").textContent = t(`result.filter.${state.relevance}.hint`);
+  const csv = r.csv[state.relevance][withEmpty ? "all" : "filled"];
   $("#resultText").textContent = t("result.text", { places: r.places, area: r.area });
   $("#csvMeta").textContent = linesText(csv.rows + 1, csv.bytes);
   $("#jsonMeta").textContent = linesText(r.json.rows, r.json.bytes);
-  $("#csvDownload").href = `/api/jobs/${state.job}/download/csv?empty=${withEmpty}`;
+  $("#csvDownload").href = `/api/jobs/${state.job}/download/csv?empty=${withEmpty}&relevance=${state.relevance}`;
   $("#jsonDownload").href = `/api/jobs/${state.job}/download/json`;
 }
 
@@ -512,6 +526,7 @@ function linesText(rows, bytes) {
 
 function newSearch() {
   state.result = null;
+  state.relevance = "everything";
   state.lastStatus = null;
   $("#results").hidden = true;
   $("#runCard").hidden = false;
@@ -551,6 +566,12 @@ async function init() {
   $("#retryButton").addEventListener("click", startSearch);
   $("#newSearch").addEventListener("click", newSearch);
   $("#csvEmpty").addEventListener("change", renderResults);
+  $$("#csvRelevance button").forEach((button) =>
+    button.addEventListener("click", () => {
+      state.relevance = button.dataset.value;
+      renderResults();
+    })
+  );
 
   await Promise.all([loadCountries(), loadSectors()]);
   applyI18n();

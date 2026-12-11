@@ -103,7 +103,7 @@ def apply_phase_order(places, features, phase):
         for key, value in feat.items():
             if not key.startswith("_") and key != "weight":
                 item[key] = value
-        item["_fit"] = _phase_fit(phase, feat["_g_rank"], feat["_l_rank"])
+        item["_fit"] = _phase_fit(phase, feat["_g_rank"], feat["_l_rank"]) * feat["weight"]
         item["_poi"] = feat["train_score"] + feat["bus_score"]
         ordered.append(item)
 

@@ -30,6 +30,8 @@ def order_by_relevance_and_proximity(
         relevant = apply_phase_order(relevant, features, phase)
         regular = apply_phase_order(regular, features, phase)
         irrelevant = apply_phase_order(irrelevant, features, phase)
+    else:
+        relevant.sort(key=lambda p: p.get("keyword_hits", 0), reverse=True)
 
     return relevant + regular + irrelevant
 

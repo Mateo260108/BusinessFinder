@@ -160,7 +160,7 @@ def job_status(job_id: str):
 
 
 @app.get("/api/jobs/{job_id}/download/{kind}")
-def download(job_id: str, kind: str, empty: bool = True):
+def download(job_id: str, kind: str, empty: bool = True, relevance: str = "everything"):
     with jobs_lock:
         job = jobs.get(job_id)
     if not job or job.get("status") != "done":
@@ -169,7 +169,9 @@ def download(job_id: str, kind: str, empty: bool = True):
     base_name = job["result"]["base_name"]
     job_dir = output_dir / job_id
     if kind == "csv":
-        path = job_dir / ("results_all.csv" if empty else "results_filled.csv")
+        if relevance not in job["result"]["csv"]:
+            raise HTTPException(404, "unknown_filter")
+        path = job_dir / f"results_{relevance}_{'all' if empty else 'filled'}.csv"
         filename = f"businessfinder_{base_name}.csv"
         media = "text/csv"
     elif kind == "json":

@@ -131,7 +131,13 @@ def filter_results(all_places):
         "already_with_contact": already_with_contact,
     }
 
-def scrape_place(session, place, idx, total, keyword_list, negative_keyword_list, local_langs, phone_prefix):
+def count_keyword_hits(html_text, keyword_groups):
+    if not html_text or not keyword_groups:
+        return 0
+    text_lower = html_text.lower()
+    return sum(1 for group in keyword_groups if any(term in text_lower for term in group))
+
+def scrape_place(session, place, idx, total, keyword_list, negative_keyword_list, local_langs, phone_prefix, keyword_groups=None):
     url = (place.get("web") or "").strip()
     if url and not url.startswith(("http://", "https://")):
         url = "https://" + url
@@ -161,6 +167,7 @@ def scrape_place(session, place, idx, total, keyword_list, negative_keyword_list
         place_copy["phone"] = phone
     place_copy.update(socials)
     place_copy["relevance"] = classify_relevance(resp.text, keyword_list, negative_keyword_list)
+    place_copy["keyword_hits"] = count_keyword_hits(resp.text, keyword_groups or [[k] for k in keyword_list])
 
     with print_lock:
         print(
@@ -193,9 +200,12 @@ def scrape_and_merge(
     phone_prefix=None,
     max_workers=64,
     progress=None,
+    keyword_groups=None,
 ):
     keyword_list = [k.strip().lower() for k in (relevant_keywords or []) if k and k.strip()]
     negative_keyword_list = [k.strip().lower() for k in (irrelevant_keywords or []) if k and k.strip()]
+    groups = [[k.strip().lower() for k in g if k and k.strip()] for g in (keyword_groups or [])]
+    groups = [g for g in groups if g]
     all_places = pull_list_from_api(area_id, sector_tags)
     if not all_places:
         return [], []
@@ -226,7 +236,8 @@ def scrape_and_merge(
                         keyword_list,
                         negative_keyword_list,
                         local_langs,
-                        phone_prefix=phone_prefix
+                        phone_prefix=phone_prefix,
+                        keyword_groups=groups,
                     )
                     for idx, place in enumerate(to_scrape, 1)
                 ]

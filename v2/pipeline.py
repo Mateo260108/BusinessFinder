@@ -24,6 +24,11 @@ column_fields = {
     "coords": ["lat", "lon"],
 }
 phase_fields = ["phase", "s_global", "s_local", "train_score", "bus_score"]
+relevance_filters = {
+    "everything": lambda r: True,
+    "no_excluded": lambda r: r != "irrelevant",
+    "relevant": lambda r: r == "relevant",
+}
 
 
 class SearchError(Exception):
@@ -95,11 +100,12 @@ def run_search(job_id, params, report):
         report("prepare")
         email_terms_translated(langs=local_langs)
 
-        user_keywords, negative_keywords = [], []
+        keyword_groups, negative_keywords = [], []
         if include_words or exclude_words:
             report("translate")
-            user_keywords = expand_keywords(include_words, input_lang=lang, local_langs=local_langs)
+            keyword_groups = [expand_keywords([w], input_lang=lang, local_langs=local_langs) for w in include_words]
             negative_keywords = expand_keywords(exclude_words, input_lang=lang, local_langs=local_langs)
+        user_keywords = list(dict.fromkeys(term for group in keyword_groups for term in group))
 
         area = params.get("area")
         if not area:
@@ -118,6 +124,7 @@ def run_search(job_id, params, report):
             phone_prefix=phone_prefix,
             max_workers=64,
             progress=lambda event, **info: report(event, **info),
+            keyword_groups=keyword_groups,
         )
         if not final_places:
             raise SearchError("no_places")
@@ -127,7 +134,8 @@ def run_search(job_id, params, report):
             report("pois")
             pois = pull_pois(area["area_id"])
             report("geo", total=len(all_places))
-            features = compute_geo_features(all_places, pois)
+            weights = {p["id"]: p.get("keyword_hits", 0) for p in final_places if p.get("id")}
+            features = compute_geo_features(all_places, pois, weights=weights)
 
         report("order")
         final_places = order_by_relevance_and_proximity(final_places, features=features, phase=phase)
@@ -145,10 +153,13 @@ def run_search(job_id, params, report):
         job_dir.mkdir(parents=True, exist_ok=True)
         base_name = f"{iso}_{slugify(area['name'])}"
 
-        with_empty = filtering_output(unique_places, columns, allow_empty=True)
-        without_empty = filtering_output(unique_places, columns, allow_empty=False)
-        csv_all = write_csv(with_empty, columns, job_dir / "results_all.csv")
-        csv_filled = write_csv(without_empty, columns, job_dir / "results_filled.csv")
+        csv_files = {}
+        for mode, keep in relevance_filters.items():
+            kept = [p for p in unique_places if keep(p.get("relevance") or "regular")]
+            csv_files[mode] = {
+                "all": write_csv(filtering_output(kept, columns, allow_empty=True), columns, job_dir / f"results_{mode}_all.csv"),
+                "filled": write_csv(filtering_output(kept, columns, allow_empty=False), columns, job_dir / f"results_{mode}_filled.csv"),
+            }
 
         chains_path = job_dir / "chains.json"
         with open(chains_path, "w", encoding="utf-8") as f:
@@ -159,7 +170,8 @@ def run_search(job_id, params, report):
             "base_name": base_name,
             "area": area.get("display_name") or area["name"],
             "places": len(final_places),
-            "csv": {"all": csv_all, "filled": csv_filled},
+            "csv": csv_files,
+            "filters": {"relevant": bool(user_keywords), "no_excluded": bool(negative_keywords)},
             "json": {
                 "chains": len(chains_payload),
                 "rows": chains_text.count("\n") + 1,
