@@ -77,7 +77,7 @@ def separate_unique_and_chains(places, selected_columns=None, local_langs=None):
 
     candidate_fields = list(selected_columns) if selected_columns else [
         "name", "category", "web", "email", "phone",
-        "instagram", "facebook", "linkedin", "lat", "lon", "score_s", "relevance"
+        "instagram", "facebook", "linkedin", "lat", "lon", "phase", "s_global", "s_local", "train_score", "bus_score", "relevance"
     ]
     loc_base_fields = []
     for f in ["id"] + candidate_fields:

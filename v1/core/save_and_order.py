@@ -1,6 +1,6 @@
 import csv
 
-from utils import lambda_km, apply_proximity_order
+from utils import apply_phase_order
 
 def classify_relevance(html_text, positive_keywords, negative_keywords):
     if not html_text:
@@ -19,19 +19,17 @@ def classify_relevance(html_text, positive_keywords, negative_keywords):
 
 def order_by_relevance_and_proximity(
     places,
-    reference_places,
-    use_proximity=False,
-    mode="rural",
-    decay_km=lambda_km,
+    features=None,
+    phase=None,
 ):
     relevant = [dict(p) for p in places if p.get("relevance") == "relevant"]
     regular = [dict(p) for p in places if p.get("relevance", "regular") == "regular"]
     irrelevant = [dict(p) for p in places if p.get("relevance") == "irrelevant"]
 
-    if use_proximity:
-        relevant = apply_proximity_order(relevant, reference_places, mode=mode, decay_km=decay_km)
-        regular = apply_proximity_order(regular, reference_places, mode=mode, decay_km=decay_km)
-        irrelevant = apply_proximity_order(irrelevant, reference_places, mode=mode, decay_km=decay_km)
+    if phase and features:
+        relevant = apply_phase_order(relevant, features, phase)
+        regular = apply_phase_order(regular, features, phase)
+        irrelevant = apply_phase_order(irrelevant, features, phase)
 
     return relevant + regular + irrelevant
 

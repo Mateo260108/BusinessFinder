@@ -7,3 +7,4 @@ from .config import (
 )
 from .scraping import scrape_and_merge, extract_phone_number, extract_clean_email, extract_clean_socials
 from .save_and_order import save_to_csv, order_by_relevance_and_proximity, filtering_output
+from .selection import select_country, select_area, select_sector

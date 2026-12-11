@@ -69,7 +69,6 @@ def _get_connection(db_path=db_file):
 
 
 def get_cached_translation(src, dst, term, db_path=db_file):
-    """Verifica si la traducción ya existe en el .db y la devuelve; si no, None."""
     with _db_lock:
         try:
             with _get_connection(db_path) as conn:
@@ -87,7 +86,6 @@ def get_cached_translation(src, dst, term, db_path=db_file):
 
 
 def save_cached_translation(src, dst, term, translated_term, db_path=db_file):
-    """Guarda o actualiza una traducción válida en el .db."""
     with _db_lock:
         try:
             with _get_connection(db_path) as conn:

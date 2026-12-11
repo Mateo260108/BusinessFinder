@@ -1,6 +1,4 @@
-
 GROUPS = [
-    # 1. Food & Drink
     ("Food", "Dining", "amenity",
      "bar cafe fast_food ice_cream restaurant"),
     ("Food", "Food Retail", "shop",
@@ -9,7 +7,6 @@ GROUPS = [
      "bakery beekeeper brewery caterer confectionery distillery grinding_mill oil_mill pasta winery"),
     ("Food", "Food Buildings", "building", "bakehouse"),
 
-    # 2. General Retail
     ("Retail", "General Stores", "shop",
      "department_store general kiosk mall supermarket wholesale"),
     ("Retail", "Secondhand & Charity", "shop",
@@ -19,7 +16,6 @@ GROUPS = [
     ("Retail", "Books & Stationery", "shop",
      "anime books gift lottery newsagent stationery ticket"),
 
-    # 3. Health & Personal Care
     ("Health", "Medical Facilities", "amenity",
      "clinic dentist hospital nursing_home pharmacy social_facility veterinary"),
     ("Health", "Healthcare Services", "healthcare",
@@ -28,7 +24,6 @@ GROUPS = [
      "beauty chemist cosmetics hairdresser hairdresser_supply hearing_aids herbalist massage medical_supply nutrition_supplements optician perfumery piercing tattoo"),
     ("Health", "Medical Crafts", "craft", "dental_technician optician"),
 
-    # 4. Education & Research
     ("Education", "Educational Institutions", "amenity",
      "college kindergarten library school university"),
     ("Education", "Specialist Training", "amenity",
@@ -38,7 +33,6 @@ GROUPS = [
      "educational_institution school tutoring university"),
     ("Education", "Research Services", "office", "research"),
 
-    # 5. Culture & Entertainment
     ("Culture", "Cultural Centres", "amenity",
      "arts_centre community_centre exhibition_centre planetarium social_centre studio"),
     ("Culture", "Performing Arts", "amenity",
@@ -52,14 +46,12 @@ GROUPS = [
     ("Culture", "Artisan Crafts", "craft",
      "ateller bookbinder candlemaker clockmaker engraver glassblower goldsmith handicraft jeweller lapidary luthier musical_instrument organ_builder pottery printmaker restoration sculptor signmaker taxidermy"),
 
-    # 6. Sports & Recreation
     ("Sport", "Sports Facilities", "building", "sports_centre stadium"),
     ("Sport", "Sports Activities", "leisure",
      "disc_golf_course fitness_centre horse_riding ice_rink miniature_golf summer_camp water_park"),
     ("Sport", "Sports Retail", "shop",
      "beach bicycle fishing golf hunting outdoor scuba_diving ski snowmobile sports surf swimming_pool"),
 
-    # 7. Tourism & Accommodation
     ("Tourism", "Accommodation", "tourism",
      "alpine_hut apartment chalet guest_house hostel hotel motel wilderness_hut"),
     ("Tourism", "Accommodation", "building", "hotel"),
@@ -68,7 +60,6 @@ GROUPS = [
     ("Tourism", "Visitor Information", "tourism", "information"),
     ("Tourism", "Tourist Services", "office", "guide"),
 
-    # 8. Business & Finance
     ("Business", "Finance & Insurance", "amenity", "bank"),
     ("Business", "Finance & Insurance", "office",
      "accountant financial financial_advisor insurance tax_advisor"),
@@ -81,7 +72,6 @@ GROUPS = [
      "association charity foundation gongo ngo quango union"),
     ("Business", "Corporate Services", "office", "moving_company"),
 
-    # 9. Public Services & Security
     ("Public", "Government", "amenity", "townhall"),
     ("Public", "Government", "office",
      "government diplomatic politician political_party"),
@@ -91,7 +81,6 @@ GROUPS = [
     ("Public", "Postal Services", "amenity", "post_office"),
     ("Public", "Emergency Services", "emergency", "lifeguard"),
 
-    # 10. Construction & Trades
     ("Trades", "Construction", "craft",
      "builder door_construction fence_maker floorer interior_decorator interior_work parquet_layer paver plasterer roofer scaffolder stonemason tiler window_construction stand_buider"),
     ("Trades", "Building Maintenance", "craft",
@@ -109,7 +98,6 @@ GROUPS = [
     ("Trades", "Home Furnishings", "shop",
      "antiques bed candles carpet curtain doors flooring furniture household_linen interior_decoration kitchen lighting tiles window_blind"),
 
-    # 11. Transport & Mobility
     ("Transport", "Vehicle Inspection", "amenity", "vehicle_inspection"),
     ("Transport", "Vehicle Trade & Repair", "shop",
      "aviation boat car car_parts car_repair caravan fuel motorcycle motorcycle_repair scooter trailer truck tyres"),
@@ -118,7 +106,6 @@ GROUPS = [
     ("Transport", "Infrastructure", "man_made",
      "communications_tower lighthouse observatory offshore_platform wastewater_plant"),
 
-    # 12. Technology & Utilities
     ("Technology", "Electronics Retail", "shop",
      "computer electronics hifi mobile_phone printer_ink radiotechnics telecommunication vacuum_cleaner"),
     ("Technology", "Utility Providers", "office",
@@ -126,7 +113,6 @@ GROUPS = [
     ("Technology", "Energy Retail", "shop", "energy gas"),
     ("Technology", "Digital Services", "amenity", "internet_cafe"),
 
-    # 13. Personal & Domestic Services
     ("Services", "Cleaning & Laundry", "shop",
      "dry_cleaning laundry"),
     ("Services", "Rental & Storage", "shop",
@@ -138,32 +124,27 @@ GROUPS = [
     ("Services", "Specialist Services", "shop",
      "outpost pyrotechnics"),
 
-    # 14. Animals & Funeral Services
     ("Social", "Animal Welfare", "amenity", "animal_shelter"),
     ("Social", "Animal Services", "shop", "pet pet_grooming"),
     ("Social", "Funeral Services", "amenity", "crematorium mortuary"),
     ("Social", "Funeral Services", "shop", "funeral_directors"),
     ("Social", "Social Care", "amenity", "social_facility"),
 
-    # 15. Religion
     ("Religion", "Places of Worship", "building",
      "cathedral chapel church monastery mosque shrine synagogue temple"),
     ("Religion", "Religious Retail", "shop", "religion"),
 
-    # 16. Other Retail
     ("Retail", "Toys & Games", "shop", "toys"),
     ("Retail", "Restricted Products", "shop",
      "cannabis e-cigarrette tobacco"),
     ("Retail", "Travel Retail", "shop", "travel_agency"),
 
-    # 17. Other Buildings
     ("Buildings", "Commercial Buildings", "building",
      "commercial office supermarket"),
     ("Buildings", "Industrial Buildings", "building", "warehouse"),
     ("Buildings", "Special Buildings", "building",
      "conservatory"),
 
-    # 18. Generic Tags
     ("Other", "Generic", "office", "yes"),
     ("Other", "Generic", "tourism", "yes"),
 ]

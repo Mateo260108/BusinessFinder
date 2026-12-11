@@ -17,7 +17,6 @@ from .config import (
 
 print_lock = threading.Lock()
 
-#-----------------------------------------------
 
 def extract_clean_email(html_text, local_langs):
     if not html_text:
@@ -99,9 +98,7 @@ def extract_clean_socials(html_text):
     li = li_matches[0] if li_matches else ""
     
     return {"instagram": ig, "facebook": fb, "linkedin": li}
-#-----------------------------------------------------------
 
-#------------------------------
 def filter_results(all_places):
     web_included = []
     email_included = []
@@ -146,7 +143,7 @@ def scrape_place(session, place, idx, total, keyword_list, negative_keyword_list
     except requests.exceptions.RequestException as e:
         with print_lock:
             print(f"[{idx}/{total}] {name} -> {url} ... Error ({e})")
-        return None  # Al fallar, se conservará el 'place' original de all_places
+        return None
 
     if resp.status_code != 200:
         with print_lock:
@@ -178,9 +175,7 @@ def scrape_place(session, place, idx, total, keyword_list, negative_keyword_list
 
     time.sleep(random.uniform(0.1, 0.4))
     return place_copy
-#--------------------
 
-#-------------------------------
 def build_session(pool_size=64):
     session = requests.Session()
     adapter = HTTPAdapter(pool_connections=pool_size, pool_maxsize=pool_size)
@@ -190,6 +185,8 @@ def build_session(pool_size=64):
     return session
 
 def scrape_and_merge(
+    area_id,
+    sector_tags,
     relevant_keywords=None,
     irrelevant_keywords=None,
     local_langs=None,
@@ -198,7 +195,7 @@ def scrape_and_merge(
 ):
     keyword_list = [k.strip().lower() for k in (relevant_keywords or []) if k and k.strip()]
     negative_keyword_list = [k.strip().lower() for k in (irrelevant_keywords or []) if k and k.strip()]
-    all_places = pull_list_from_api()
+    all_places = pull_list_from_api(area_id, sector_tags)
     if not all_places:
         return [], []
 
@@ -263,4 +260,3 @@ def scrape_and_merge(
         finals.append(item)
 
     return finals, all_places
-#----------------------------

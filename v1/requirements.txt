@@ -2,3 +2,4 @@ requests
 beautifulsoup4
 dotenv
 deep-translator
+proxdecay>=0.2.1
