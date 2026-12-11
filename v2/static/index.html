@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BusinessFinder</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="#top">BusinessFinder</a>
+      <div class="lang-picker">
+        <button class="lang-button" id="langButton" aria-haspopup="listbox" aria-expanded="false">
+          <span id="langCurrent">EN</span>
+          <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" /></svg>
+        </button>
+        <ul class="lang-menu" id="langMenu" role="listbox"></ul>
+      </div>
+    </div>
+  </nav>
+
+  <main id="top">
+    <header class="hero">
+      <p class="eyebrow reveal" data-i18n="hero.eyebrow"></p>
+      <h1 class="reveal" data-i18n-html="hero.title"></h1>
+      <p class="lead reveal" data-i18n="hero.subtitle"></p>
+      <a class="pill pill-primary reveal" href="#where" data-i18n="hero.cta"></a>
+    </header>
+
+    <section class="section" id="where">
+      <div class="section-inner">
+        <p class="eyebrow reveal" data-i18n="where.eyebrow"></p>
+        <h2 class="reveal" data-i18n="where.title"></h2>
+        <p class="lead reveal" data-i18n="where.text"></p>
+
+        <div class="card reveal">
+          <label class="field-label" for="country" data-i18n="country.label"></label>
+          <div class="select-wrap">
+            <select id="country"></select>
+          </div>
+
+          <label class="check">
+            <input type="checkbox" id="areaToggle">
+            <span class="check-box"></span>
+            <span data-i18n="area.toggle"></span>
+          </label>
+
+          <div class="collapsible" id="areaPanel"><div class="collapsible-inner">
+            <div class="search-box">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" /><path d="m13 13 4 4" /></svg>
+              <input type="search" id="areaInput" autocomplete="off" data-i18n-placeholder="area.placeholder">
+              <span class="search-hint" data-i18n="area.hint"></span>
+            </div>
+            <div class="loader" id="areaLoader" hidden>
+              <div class="bar"><span></span></div>
+              <p class="loader-text" id="areaLoaderText"></p>
+            </div>
+            <p class="notice" id="areaNotice" hidden></p>
+            <ul class="result-list" id="areaResults"></ul>
+          </div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section alt" id="what">
+      <div class="section-inner">
+        <p class="eyebrow reveal" data-i18n="what.eyebrow"></p>
+        <h2 class="reveal" data-i18n="what.title"></h2>
+        <p class="lead reveal" data-i18n="what.text"></p>
+
+        <div class="card reveal">
+          <div class="search-box">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" /><path d="m13 13 4 4" /></svg>
+            <input type="search" id="sectorInput" autocomplete="off" data-i18n-placeholder="sector.placeholder">
+          </div>
+          <div class="chips-block" id="sectorChipsBlock" hidden>
+            <p class="field-label" data-i18n="sector.selected"></p>
+            <div class="chips" id="sectorChips"></div>
+          </div>
+          <p class="notice" id="sectorNotice" hidden data-i18n="sector.empty"></p>
+          <ul class="result-list" id="sectorResults"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="words">
+      <div class="section-inner">
+        <p class="eyebrow reveal" data-i18n="words.eyebrow"></p>
+        <h2 class="reveal" data-i18n="words.title"></h2>
+        <p class="lead reveal" data-i18n="words.text"></p>
+
+        <div class="grid-2">
+          <div class="card reveal" data-words="include">
+            <h3 data-i18n="include.label"></h3>
+            <p class="muted small" data-i18n="include.help"></p>
+            <form class="word-form">
+              <input type="text" data-i18n-placeholder="words.placeholder">
+              <button class="pill pill-secondary" type="submit" data-i18n="words.add"></button>
+            </form>
+            <div class="chips"></div>
+          </div>
+          <div class="card reveal" data-words="exclude">
+            <h3 data-i18n="exclude.label"></h3>
+            <p class="muted small" data-i18n="exclude.help"></p>
+            <form class="word-form">
+              <input type="text" data-i18n-placeholder="words.placeholder">
+              <button class="pill pill-secondary" type="submit" data-i18n="words.add"></button>
+            </form>
+            <div class="chips"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section alt" id="columns">
+      <div class="section-inner">
+        <p class="eyebrow reveal" data-i18n="columns.eyebrow"></p>
+        <h2 class="reveal" data-i18n="columns.title"></h2>
+        <p class="lead reveal" data-i18n="columns.text"></p>
+
+        <div class="card reveal">
+          <div class="column-list">
+            <label class="check"><input type="checkbox" name="col" value="name" checked><span class="check-box"></span><span data-i18n="col.name"></span></label>
+            <label class="check"><input type="checkbox" name="col" value="category" checked><span class="check-box"></span><span data-i18n="col.category"></span></label>
+            <label class="check"><input type="checkbox" name="col" value="web"><span class="check-box"></span><span data-i18n="col.web"></span></label>
+            <label class="check"><input type="checkbox" name="col" value="email"><span class="check-box"></span><span data-i18n="col.email"></span></label>
+            <label class="check"><input type="checkbox" name="col" value="phone"><span class="check-box"></span><span data-i18n="col.phone"></span></label>
+
+            <div class="group" id="socialGroup">
+              <div class="group-head">
+                <label class="check">
+                  <input type="checkbox" id="socialAll"><span class="check-box"></span><span data-i18n="col.social"></span>
+                </label>
+                <button type="button" class="chevron-button" aria-expanded="false" aria-label="toggle">
+                  <svg class="chevron" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" /></svg>
+                </button>
+              </div>
+              <div class="group-body"><div class="group-body-inner">
+                <label class="check"><input type="checkbox" name="col" value="instagram" class="social"><span class="check-box"></span><span data-i18n="col.instagram"></span></label>
+                <label class="check"><input type="checkbox" name="col" value="facebook" class="social"><span class="check-box"></span><span data-i18n="col.facebook"></span></label>
+                <label class="check"><input type="checkbox" name="col" value="linkedin" class="social"><span class="check-box"></span><span data-i18n="col.linkedin"></span></label>
+              </div></div>
+            </div>
+
+            <label class="check"><input type="checkbox" name="col" value="coords"><span class="check-box"></span><span data-i18n="col.coords"></span></label>
+
+            <div class="group" id="phaseGroup">
+              <div class="group-head">
+                <label class="check">
+                  <input type="checkbox" id="phaseToggle"><span class="check-box"></span><span data-i18n="col.phase"></span>
+                </label>
+                <button type="button" class="chevron-button" aria-expanded="false" aria-label="toggle">
+                  <svg class="chevron" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" /></svg>
+                </button>
+              </div>
+              <div class="group-body"><div class="group-body-inner">
+                <p class="muted small" data-i18n="col.phase.help"></p>
+                <div id="phaseOptions"></div>
+              </div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="run">
+      <div class="section-inner">
+        <p class="eyebrow reveal" data-i18n="run.eyebrow"></p>
+        <h2 class="reveal" data-i18n="run.title"></h2>
+        <p class="lead reveal" data-i18n="run.text"></p>
+
+        <div class="card reveal center" id="runCard">
+          <dl class="summary" id="summary">
+            <div><dt data-i18n="run.summary.where"></dt><dd id="summaryWhere"></dd></div>
+            <div><dt data-i18n="run.summary.what"></dt><dd id="summaryWhat">—</dd></div>
+          </dl>
+          <p class="notice warn" id="runNotice" hidden></p>
+          <button class="pill pill-primary pill-large" id="runButton" data-i18n="run.button"></button>
+
+          <div class="progress" id="progress" hidden>
+            <div class="bar big"><span id="progressBar"></span></div>
+            <p class="loader-text" id="progressText"></p>
+          </div>
+
+          <div class="error-block" id="errorBlock" hidden>
+            <h3 data-i18n="error.title"></h3>
+            <p class="muted" id="errorText"></p>
+            <button class="pill pill-secondary" id="retryButton" data-i18n="retry"></button>
+          </div>
+        </div>
+
+        <div class="results" id="results" hidden>
+          <h2 class="results-title" data-i18n="result.title"></h2>
+          <p class="lead" id="resultText"></p>
+          <div class="files">
+            <div class="file-card">
+              <div class="file-icon"><svg viewBox="0 0 64 80" aria-hidden="true"><path d="M8 2h34l20 20v50a6 6 0 0 1-6 6H8a6 6 0 0 1-6-6V8a6 6 0 0 1 6-6Z" /><path d="M42 2v14a6 6 0 0 0 6 6h14" /></svg><span>CSV</span></div>
+              <p class="file-name" data-i18n="result.csv"></p>
+              <p class="file-meta" id="csvMeta"></p>
+              <label class="check small-check">
+                <input type="checkbox" id="csvEmpty" checked><span class="check-box"></span><span data-i18n="result.csv.empty"></span>
+              </label>
+              <a class="pill pill-primary" id="csvDownload" data-i18n="result.download"></a>
+            </div>
+            <div class="file-card">
+              <div class="file-icon"><svg viewBox="0 0 64 80" aria-hidden="true"><path d="M8 2h34l20 20v50a6 6 0 0 1-6 6H8a6 6 0 0 1-6-6V8a6 6 0 0 1 6-6Z" /><path d="M42 2v14a6 6 0 0 0 6 6h14" /></svg><span>JSON</span></div>
+              <p class="file-name" data-i18n="result.json"></p>
+              <p class="file-meta" id="jsonMeta"></p>
+              <a class="pill pill-primary" id="jsonDownload" data-i18n="result.download"></a>
+            </div>
+          </div>
+          <button class="link-button" id="newSearch" data-i18n="result.new"></button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer"><p data-i18n="footer"></p></footer>
+
+  <script src="/static/i18n.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>
