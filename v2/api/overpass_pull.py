@@ -4,6 +4,8 @@ import time
 
 import requests
 
+contact_email = os.getenv("USER_EMAIL", "generic_user@example.com")
+
 overpass_urls = [
     u for u in dict.fromkeys([
         os.getenv("OVERPASS_URL", "").strip(),
@@ -35,7 +37,6 @@ poi_filters = {
 
 
 def run_query(query, timeout=600):
-    contact_email = os.getenv("USER_EMAIL", "").strip() or "generic_user@example.com"
     headers = {"User-Agent": f"BusinessFinder/2.0 ({contact_email})"}
 
     for tries in range(5):

@@ -44,11 +44,7 @@ El motor sigue siendo el de la v1.8.1 (Overpass, scraping, traducción de keywor
 ├── pipeline.py
 ├── config.json
 ├── .env.example
-├── requirements.txt
-├── pyproject.toml
-├── uv.lock
-├── Iniciar BusinessFinder - Windows.bat
-└── Iniciar BusinessFinder - Mac.command
+└── requirements.txt
 ```
 
 ## Funcionamiento
@@ -130,29 +126,21 @@ Los sitios se ordenan primero por relevancia (palabras) y, dentro de cada grupo,
 
 ## Cómo ejecutarlo
 
-### Para quien solo quiere usarlo
-
-1. Descargar la carpeta del proyecto (v2) y descomprimirla.
-2. Hacer doble clic en el lanzador de tu sistema:
-    - Windows: `Iniciar BusinessFinder - Windows.bat`
-    - Mac: `Iniciar BusinessFinder - Mac.command`
-3. La primera vez, el lanzador instala [uv](https://docs.astral.sh/uv/), que se encarga de descargar Python y las librerías necesarias. Tarda un par de minutos; las siguientes veces la web se abre casi al momento.
-4. Se abre una ventana de terminal y la web en el navegador, en `http://127.0.0.1:8000`. La primera vez, la página pide un email de contacto, que OpenStreetMap exige para usar su servidor de mapas. Se guarda en `.env` y se puede cambiar al final de la página.
-5. Para cerrar el programa, se cierra la ventana de terminal.
-
-No hace falta instalar Python ni escribir ningún comando. Avisos posibles la primera vez:
-- Windows puede mostrar "Windows protegió tu PC": pulsar "Más información" y luego "Ejecutar de todas formas".
-- En Mac, si dice que no se puede abrir por ser de un desarrollador no identificado: clic derecho sobre el lanzador, "Abrir" y otra vez "Abrir".
-
-### Para desarrollar
-
-Con uv instalado, desde la carpeta `v2/`:
+1. Crear el entorno virtual dentro de `v2/` e instalar las librerías:
 
 ```text
-uv run app.py
+python -m venv venv
+venv\Scripts\pip install -r requirements.txt
 ```
 
-También funciona el método clásico: crear un entorno con `python -m venv venv`, instalar `requirements.txt` y ejecutar `app.py` (desde la terminal o con el botón de ejecutar de VS Code). Si no hay `.env` en `v2/`, se usa el de la v1.
+2. Crear `.env` a partir de `.env.example` con un email real en `USER_EMAIL`. Si no existe, se usa el `.env` de la v1.
+3. Ejecutar `app.py`, ya sea con el botón de ejecutar de VS Code (con el intérprete `v2\venv\Scripts\python.exe` seleccionado) o desde la terminal:
+
+```text
+venv\Scripts\python.exe app.py
+```
+
+El navegador se abre solo en `http://127.0.0.1:8000`. Para cerrar el servidor, `Ctrl+C` en la terminal.
 
 ## Versiones
 
@@ -222,11 +210,7 @@ The engine is still the one from v1.8.1 (Overpass, scraping, keyword translation
 ├── pipeline.py
 ├── config.json
 ├── .env.example
-├── requirements.txt
-├── pyproject.toml
-├── uv.lock
-├── Iniciar BusinessFinder - Windows.bat
-└── Iniciar BusinessFinder - Mac.command
+└── requirements.txt
 ```
 
 ## How it works
@@ -307,29 +291,21 @@ Places are ordered first by relevance (words) and, within each group, by how wel
 
 ## How to run it
 
-### If you just want to use it
-
-1. Download the project folder (v2) and unzip it.
-2. Double-click the launcher for your system:
-    - Windows: `Iniciar BusinessFinder - Windows.bat`
-    - Mac: `Iniciar BusinessFinder - Mac.command`
-3. The first time, the launcher installs [uv](https://docs.astral.sh/uv/), which downloads Python and the libraries needed. It takes a couple of minutes; after that, the website opens almost at once.
-4. A terminal window opens, and the website opens in the browser at `http://127.0.0.1:8000`. The first time, the page asks for a contact email, which OpenStreetMap requires to use its map server. It's saved in `.env` and can be changed at the bottom of the page.
-5. To quit, close the terminal window.
-
-There is no need to install Python or type any command. Possible warnings the first time:
-- Windows may show "Windows protected your PC": click "More info" and then "Run anyway".
-- On a Mac, if it says it can't be opened because it's from an unidentified developer: right-click the launcher, choose "Open" and then "Open" again.
-
-### For development
-
-With uv installed, from the `v2/` folder:
+1. Create the virtual environment inside `v2/` and install the libraries:
 
 ```text
-uv run app.py
+python -m venv venv
+venv\Scripts\pip install -r requirements.txt
 ```
 
-The classic way also works: create an environment with `python -m venv venv`, install `requirements.txt` and run `app.py` (from the terminal or with VS Code's run button). If there is no `.env` in `v2/`, the v1 one is used.
+2. Create `.env` from `.env.example` with a real email in `USER_EMAIL`. If it doesn't exist, the v1 `.env` is used.
+3. Run `app.py`, either with VS Code's run button (with the `v2\venv\Scripts\python.exe` interpreter selected) or from the terminal:
+
+```text
+venv\Scripts\python.exe app.py
+```
+
+The browser opens by itself at `http://127.0.0.1:8000`. To close the server, press `Ctrl+C` in the terminal.
 
 ## Versions
 
@@ -399,11 +375,7 @@ Le moteur reste celui de la v1.8.1 (Overpass, scraping, traduction des mots-clé
 ├── pipeline.py
 ├── config.json
 ├── .env.example
-├── requirements.txt
-├── pyproject.toml
-├── uv.lock
-├── Iniciar BusinessFinder - Windows.bat
-└── Iniciar BusinessFinder - Mac.command
+└── requirements.txt
 ```
 
 ## Fonctionnement
@@ -484,29 +456,21 @@ Les lieux sont triés d'abord par pertinence (mots) puis, dans chaque groupe, se
 
 ## Comment le lancer
 
-### Pour simplement l'utiliser
-
-1. Télécharger le dossier du projet (v2) et le décompresser.
-2. Double-cliquer sur le lanceur de votre système :
-    - Windows : `Iniciar BusinessFinder - Windows.bat`
-    - Mac : `Iniciar BusinessFinder - Mac.command`
-3. La première fois, le lanceur installe [uv](https://docs.astral.sh/uv/), qui télécharge Python et les bibliothèques nécessaires. Cela prend quelques minutes ; ensuite, le site s'ouvre presque immédiatement.
-4. Une fenêtre de terminal s'ouvre, puis le site dans le navigateur, sur `http://127.0.0.1:8000`. La première fois, la page demande un e-mail de contact, exigé par OpenStreetMap pour utiliser son serveur cartographique. Il est enregistré dans `.env` et peut être modifié en bas de la page.
-5. Pour quitter, fermer la fenêtre de terminal.
-
-Pas besoin d'installer Python ni de taper une commande. Avertissements possibles la première fois :
-- Windows peut afficher « Windows a protégé votre ordinateur » : cliquer sur « Informations complémentaires » puis « Exécuter quand même ».
-- Sur Mac, s'il indique qu'il ne peut pas être ouvert car il provient d'un développeur non identifié : clic droit sur le lanceur, « Ouvrir », puis « Ouvrir » à nouveau.
-
-### Pour développer
-
-Avec uv installé, depuis le dossier `v2/` :
+1. Créer l'environnement virtuel dans `v2/` et installer les bibliothèques :
 
 ```text
-uv run app.py
+python -m venv venv
+venv\Scripts\pip install -r requirements.txt
 ```
 
-La méthode classique fonctionne aussi : créer un environnement avec `python -m venv venv`, installer `requirements.txt` et lancer `app.py` (depuis le terminal ou avec le bouton d'exécution de VS Code). S'il n'y a pas de `.env` dans `v2/`, celui de la v1 est utilisé.
+2. Créer `.env` à partir de `.env.example` avec un vrai e-mail dans `USER_EMAIL`. S'il n'existe pas, le `.env` de la v1 est utilisé.
+3. Lancer `app.py`, avec le bouton d'exécution de VS Code (interpréteur `v2\venv\Scripts\python.exe` sélectionné) ou depuis le terminal :
+
+```text
+venv\Scripts\python.exe app.py
+```
+
+Le navigateur s'ouvre tout seul sur `http://127.0.0.1:8000`. Pour arrêter le serveur, `Ctrl+C` dans le terminal.
 
 ## Versions
 
@@ -576,11 +540,7 @@ Il motore resta quello della v1.8.1 (Overpass, scraping, traduzione delle parole
 ├── pipeline.py
 ├── config.json
 ├── .env.example
-├── requirements.txt
-├── pyproject.toml
-├── uv.lock
-├── Iniciar BusinessFinder - Windows.bat
-└── Iniciar BusinessFinder - Mac.command
+└── requirements.txt
 ```
 
 ## Funzionamento
@@ -661,29 +621,21 @@ I luoghi sono ordinati prima per rilevanza (parole) e, all'interno di ogni grupp
 
 ## Come avviarlo
 
-### Per chi vuole solo usarlo
-
-1. Scaricare la cartella del progetto (v2) e decomprimerla.
-2. Fare doppio clic sul launcher del proprio sistema:
-    - Windows: `Iniciar BusinessFinder - Windows.bat`
-    - Mac: `Iniciar BusinessFinder - Mac.command`
-3. La prima volta, il launcher installa [uv](https://docs.astral.sh/uv/), che scarica Python e le librerie necessarie. Ci vuole qualche minuto; le volte successive il sito si apre quasi subito.
-4. Si apre una finestra del terminale e il sito nel browser, su `http://127.0.0.1:8000`. La prima volta, la pagina chiede un'e-mail di contatto, richiesta da OpenStreetMap per usare il suo server di mappe. Viene salvata in `.env` e si può cambiare in fondo alla pagina.
-5. Per chiudere il programma, chiudere la finestra del terminale.
-
-Non serve installare Python né scrivere comandi. Possibili avvisi la prima volta:
-- Windows può mostrare "PC protetto da Windows": fare clic su "Ulteriori informazioni" e poi "Esegui comunque".
-- Su Mac, se dice che non si può aprire perché proviene da uno sviluppatore non identificato: clic destro sul launcher, "Apri" e di nuovo "Apri".
-
-### Per sviluppare
-
-Con uv installato, dalla cartella `v2/`:
+1. Creare l'ambiente virtuale dentro `v2/` e installare le librerie:
 
 ```text
-uv run app.py
+python -m venv venv
+venv\Scripts\pip install -r requirements.txt
 ```
 
-Funziona anche il metodo classico: creare un ambiente con `python -m venv venv`, installare `requirements.txt` e avviare `app.py` (dal terminale o con il pulsante di esecuzione di VS Code). Se non c'è un `.env` in `v2/`, si usa quello della v1.
+2. Creare `.env` a partire da `.env.example` con un'e-mail reale in `USER_EMAIL`. Se non esiste, si usa il `.env` della v1.
+3. Avviare `app.py`, con il pulsante di esecuzione di VS Code (con l'interprete `v2\venv\Scripts\python.exe` selezionato) o dal terminale:
+
+```text
+venv\Scripts\python.exe app.py
+```
+
+Il browser si apre da solo su `http://127.0.0.1:8000`. Per chiudere il server, `Ctrl+C` nel terminale.
 
 ## Versioni
 
@@ -753,11 +705,7 @@ Der Motor ist weiterhin der der v1.8.1 (Overpass, Scraping, Übersetzung der Sch
 ├── pipeline.py
 ├── config.json
 ├── .env.example
-├── requirements.txt
-├── pyproject.toml
-├── uv.lock
-├── Iniciar BusinessFinder - Windows.bat
-└── Iniciar BusinessFinder - Mac.command
+└── requirements.txt
 ```
 
 ## Funktionsweise
@@ -839,29 +787,21 @@ Die Orte werden zuerst nach Relevanz (Wörter) sortiert und innerhalb jeder Grup
 
 ## So startest du es
 
-### Wenn du es nur benutzen willst
-
-1. Den Projektordner (v2) herunterladen und entpacken.
-2. Den Starter für dein System doppelklicken:
-    - Windows: `Iniciar BusinessFinder - Windows.bat`
-    - Mac: `Iniciar BusinessFinder - Mac.command`
-3. Beim ersten Mal installiert der Starter [uv](https://docs.astral.sh/uv/), das Python und die nötigen Bibliotheken herunterlädt. Das dauert ein paar Minuten; danach öffnet sich die Website fast sofort.
-4. Ein Terminalfenster öffnet sich und die Website im Browser unter `http://127.0.0.1:8000`. Beim ersten Mal fragt die Seite nach einer Kontakt-E-Mail, die OpenStreetMap für seinen Kartenserver verlangt. Sie wird in `.env` gespeichert und kann unten auf der Seite geändert werden.
-5. Zum Beenden das Terminalfenster schließen.
-
-Python muss nicht installiert und kein Befehl eingegeben werden. Mögliche Warnungen beim ersten Mal:
-- Windows zeigt eventuell „Der Computer wurde durch Windows geschützt": auf „Weitere Informationen" und dann „Trotzdem ausführen" klicken.
-- Auf dem Mac, falls es heißt, die Datei stamme von einem nicht verifizierten Entwickler: Rechtsklick auf den Starter, „Öffnen" und noch einmal „Öffnen".
-
-### Zum Entwickeln
-
-Mit installiertem uv, im Ordner `v2/`:
+1. Die virtuelle Umgebung in `v2/` anlegen und die Bibliotheken installieren:
 
 ```text
-uv run app.py
+python -m venv venv
+venv\Scripts\pip install -r requirements.txt
 ```
 
-Der klassische Weg funktioniert auch: eine Umgebung mit `python -m venv venv` anlegen, `requirements.txt` installieren und `app.py` starten (im Terminal oder mit dem Ausführen-Knopf von VS Code). Gibt es keine `.env` in `v2/`, wird die der v1 verwendet.
+2. `.env` aus `.env.example` erstellen, mit einer echten E-Mail in `USER_EMAIL`. Gibt es keine, wird die `.env` der v1 verwendet.
+3. `app.py` starten, entweder mit dem Ausführen-Knopf von VS Code (Interpreter `v2\venv\Scripts\python.exe` ausgewählt) oder im Terminal:
+
+```text
+venv\Scripts\python.exe app.py
+```
+
+Der Browser öffnet sich selbst unter `http://127.0.0.1:8000`. Um den Server zu beenden, `Strg+C` im Terminal drücken.
 
 ## Versionen
 
