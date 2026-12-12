@@ -1,6 +1,6 @@
 import csv
 
-from utils import apply_phase_order
+from utils import apply_phase_order, proximity_value
 
 def classify_relevance(html_text, positive_keywords, negative_keywords):
     if not html_text:
@@ -31,7 +31,9 @@ def order_by_relevance_and_proximity(
         regular = apply_phase_order(regular, features, phase)
         irrelevant = apply_phase_order(irrelevant, features, phase)
     else:
-        relevant.sort(key=lambda p: p.get("keyword_hits", 0), reverse=True)
+        relevant.sort(key=lambda p: (p.get("keyword_hits", 0), proximity_value(p)), reverse=True)
+        regular.sort(key=proximity_value, reverse=True)
+        irrelevant.sort(key=proximity_value, reverse=True)
 
     return relevant + regular + irrelevant
 

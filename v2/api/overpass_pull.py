@@ -24,18 +24,6 @@ def notify(event, **info):
     if status_hook:
         status_hook(event, **info)
 
-poi_filters = {
-    "train": [
-        '["railway"="station"]',
-        '["railway"="halt"]',
-    ],
-    "bus": [
-        '["highway"="bus_stop"]',
-        '["public_transport"="platform"]["bus"="yes"]',
-    ],
-}
-
-
 def run_query(query, timeout=600):
     headers = {"User-Agent": f"BusinessFinder/2.0 ({contact_email})"}
 
@@ -214,7 +202,7 @@ def pull_list_from_api(area_id, sector_tags):
     return results
 
 
-def pull_pois(area_id):
+def pull_pois(area_id, poi_filters):
     pois = {}
     for poi_type, filters in poi_filters.items():
         notify("pois", poi_type=poi_type)

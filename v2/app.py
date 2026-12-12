@@ -19,10 +19,11 @@ from pydantic import BaseModel
 
 from api import search_areas
 from core import data
-from pipeline import run_search, SearchError, output_dir
+from pipeline import run_search, SearchError, output_dir, csv_key
 
 ui_langs = ("en", "es", "fr", "it", "de")
 categories_db = base_dir / "storage" / "categories.db"
+pois_db = base_dir / "storage" / "pois.db"
 static_dir = base_dir / "static"
 
 app = FastAPI(title="BusinessFinder")
@@ -69,6 +70,7 @@ class SearchRequest(BaseModel):
     exclude: list[str] = []
     columns: list[str] = []
     phase: str | None = None
+    pois: list[str] = []
 
 
 @app.get("/")
@@ -91,6 +93,19 @@ def sectors(lang: str = "en"):
     return [
         {"tag": f"{k}={v}", "name": name, "field": field, "activity": activity}
         for k, v, name, field, activity in rows
+    ]
+
+
+@app.get("/api/pois")
+def pois(lang: str = "en"):
+    lang = lang if lang in ui_langs else "en"
+    with sqlite3.connect(pois_db) as conn:
+        rows = conn.execute(
+            f"SELECT poi_key, decay_km, name_{lang}, field_{lang}, activity_{lang} FROM pois ORDER BY id"
+        ).fetchall()
+    return [
+        {"key": key, "decay_km": decay, "name": name, "field": field, "activity": activity}
+        for key, decay, name, field, activity in rows
     ]
 
 
@@ -160,7 +175,7 @@ def job_status(job_id: str):
 
 
 @app.get("/api/jobs/{job_id}/download/{kind}")
-def download(job_id: str, kind: str, empty: bool = True, relevance: str = "everything"):
+def download(job_id: str, kind: str, empty: bool = True, relevance: str = "everything", near: bool = False, order: str = "relevance"):
     with jobs_lock:
         job = jobs.get(job_id)
     if not job or job.get("status") != "done":
@@ -169,9 +184,10 @@ def download(job_id: str, kind: str, empty: bool = True, relevance: str = "every
     base_name = job["result"]["base_name"]
     job_dir = output_dir / job_id
     if kind == "csv":
-        if relevance not in job["result"]["csv"]:
+        key = csv_key(relevance, "all" if empty else "filled", "near" if near else "any", order)
+        if key not in job["result"]["csv"]:
             raise HTTPException(404, "unknown_filter")
-        path = job_dir / f"results_{relevance}_{'all' if empty else 'filled'}.csv"
+        path = job_dir / f"results_{key}.csv"
         filename = f"businessfinder_{base_name}.csv"
         media = "text/csv"
     elif kind == "json":

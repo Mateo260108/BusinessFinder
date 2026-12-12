@@ -11,6 +11,9 @@ const state = {
   countries: [],
   sectors: [],
   selectedSectors: new Map(),
+  pois: [],
+  selectedPois: new Map(),
+  order: "relevance",
   areaResults: [],
   area: null,
   words: { include: [], exclude: [] },
@@ -96,8 +99,10 @@ function renderLangMenu() {
 async function setLang(code) {
   state.lang = code;
   localStorage.setItem("bf-lang", code);
-  await loadSectors();
+  await Promise.all([loadSectors(), loadPois()]);
   applyI18n();
+  renderPoiChips();
+  if ($("#poiInput").value || document.activeElement === $("#poiInput")) renderPoiResults(false);
 }
 
 function setupLangPicker() {
@@ -314,6 +319,94 @@ function renderSectorChips() {
   ).join("");
 }
 
+/* ---------- Places to be near ---------- */
+
+async function loadPois() {
+  state.pois = await api(`/api/pois?lang=${state.lang}`);
+  const byKey = new Map(state.pois.map((p) => [p.key, p]));
+  for (const key of state.selectedPois.keys()) state.selectedPois.set(key, byKey.get(key));
+  state.pois.forEach((p) => (p.search = normalize(p.name)));
+}
+
+let poiActive = -1;
+let poiMatches = [];
+
+function setupPois() {
+  const toggle = $("#poiToggle");
+  const input = $("#poiInput");
+  toggle.addEventListener("change", () => {
+    $("#poiPanel").classList.toggle("open", toggle.checked);
+    if (toggle.checked) setTimeout(() => input.focus(), 250);
+    renderSummary();
+  });
+  input.addEventListener("focus", () => renderPoiResults());
+  input.addEventListener("input", () => { poiActive = -1; renderPoiResults(); });
+  input.addEventListener("keydown", (e) => {
+    if (!poiMatches.length) return;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      const step = e.key === "ArrowDown" ? 1 : -1;
+      poiActive = (poiActive + step + poiMatches.length) % poiMatches.length;
+      renderPoiResults(false);
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      togglePoi(poiMatches[Math.max(poiActive, 0)].key);
+    }
+  });
+  $("#poiResults").addEventListener("click", (e) => {
+    const li = e.target.closest("li[data-key]");
+    if (li) togglePoi(li.dataset.key);
+  });
+  $("#poiChips").addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-key]");
+    if (btn) togglePoi(btn.dataset.key);
+  });
+}
+
+function togglePoi(key) {
+  if (state.selectedPois.has(key)) state.selectedPois.delete(key);
+  else state.selectedPois.set(key, state.pois.find((p) => p.key === key));
+  renderPoiChips();
+  renderPoiResults(false);
+  renderSummary();
+}
+
+function matchPois(query) {
+  const q = normalize(query.trim());
+  if (!q) return state.pois.slice();
+  return state.pois.filter(
+    (p) => p.search.startsWith(q) || p.search.split(/[\s\/\-()]+/).some((w) => w.startsWith(q)) || (q.length > 2 && p.search.includes(q))
+  );
+}
+
+function renderPoiResults(animate = true) {
+  const query = $("#poiInput").value;
+  poiMatches = matchPois(query);
+  $("#poiNotice").hidden = !(query.trim() && !poiMatches.length);
+  $("#poiResults").innerHTML = poiMatches.map((p, i) => `
+    <li data-key="${p.key}" class="${state.selectedPois.has(p.key) ? "selected" : ""} ${i === poiActive ? "active" : ""}"
+        style="${animate ? `animation-delay:${Math.min(i, 12) * 25}ms` : "animation:none;opacity:1;transform:none"}">
+      <div><div class="result-main">${highlight(p.name, query)}</div><div class="result-sub">${escapeHtml(p.field)} → ${escapeHtml(p.activity)}</div></div>
+    </li>`).join("");
+}
+
+function renderPoiChips() {
+  const pois = [...state.selectedPois.values()].filter(Boolean);
+  $("#poiChipsBlock").hidden = !pois.length;
+  $("#poiChips").innerHTML = pois.map(
+    (p) => `<span class="chip">${escapeHtml(p.name)}<button type="button" data-key="${p.key}" aria-label="remove">×</button></span>`
+  ).join("");
+}
+
+function selectedPoiKeys() {
+  return $("#poiToggle").checked ? [...state.selectedPois.keys()] : [];
+}
+
+function acceptableDistance(decayKm) {
+  const km = decayKm * Math.sqrt(2 * Math.log(2));
+  return `${km.toLocaleString(state.lang, { maximumFractionDigits: 1 })} km`;
+}
+
 /* ---------- Words ---------- */
 
 function setupWords() {
@@ -400,6 +493,8 @@ function renderSummary() {
   const country = $("#country").selectedOptions[0]?.textContent || "";
   let where = country;
   if ($("#areaToggle").checked && state.area) where = `${state.area.display_name}, ${country}`;
+  const nearby = selectedPoiKeys().map((k) => state.selectedPois.get(k)?.name).filter(Boolean);
+  if (nearby.length) where = `${where} · ${t("summary.near", { list: nearby.join(", ") })}`;
   $("#summaryWhere").textContent = where || "—";
   const sectors = [...state.selectedSectors.values()].filter(Boolean).map((s) => s.name);
   $("#summaryWhat").textContent = sectors.length ? sectors.join(", ") : "—";
@@ -408,6 +503,7 @@ function renderSummary() {
 function validate() {
   if (!state.selectedSectors.size) return t("validate.sector");
   if ($("#areaToggle").checked && !state.area) return t("validate.area");
+  if ($("#poiToggle").checked && !state.selectedPois.size) return t("validate.poi");
   return null;
 }
 
@@ -436,7 +532,9 @@ async function startSearch() {
     exclude: state.words.exclude,
     columns: selectedColumns(),
     phase: selectedPhase(),
+    pois: selectedPoiKeys(),
   };
+  state.searchPois = body.pois.map((k) => state.selectedPois.get(k)).filter(Boolean);
 
   $("#runButton").hidden = true;
   $("#progress").hidden = false;
@@ -511,11 +609,19 @@ function renderResults() {
     button.setAttribute("aria-checked", String(value === state.relevance));
   });
   $("#csvRelevanceHint").textContent = t(`result.filter.${state.relevance}.hint`);
-  const csv = r.csv[state.relevance][withEmpty ? "all" : "filled"];
+  const hasNear = !!filters.near;
+  if (!hasNear) state.order = "relevance";
+  const nearOnly = hasNear && $("#csvNear").checked;
+  $("#csvNearBlock").hidden = !hasNear;
+  $$("#csvOrder button").forEach((button) => button.setAttribute("aria-checked", String(button.dataset.value === state.order)));
+  const limits = (state.searchPois || []).map((p) => t("result.near.item", { name: p.name, km: acceptableDistance(p.decay_km) }));
+  $("#csvNearHint").textContent = limits.length ? `${limits.join(" · ")}.` : "";
+  const key = `${state.relevance}_${withEmpty ? "all" : "filled"}_${nearOnly ? "near" : "any"}_${state.order}`;
+  const csv = r.csv[key];
   $("#resultText").textContent = t("result.text", { places: r.places, area: r.area });
   $("#csvMeta").textContent = linesText(csv.rows + 1, csv.bytes);
   $("#jsonMeta").textContent = linesText(r.json.rows, r.json.bytes);
-  $("#csvDownload").href = `/api/jobs/${state.job}/download/csv?empty=${withEmpty}&relevance=${state.relevance}`;
+  $("#csvDownload").href = `/api/jobs/${state.job}/download/csv?empty=${withEmpty}&relevance=${state.relevance}&near=${nearOnly}&order=${state.order}`;
   $("#jsonDownload").href = `/api/jobs/${state.job}/download/json`;
 }
 
@@ -527,6 +633,8 @@ function linesText(rows, bytes) {
 function newSearch() {
   state.result = null;
   state.relevance = "everything";
+  state.order = "relevance";
+  $("#csvNear").checked = false;
   state.lastStatus = null;
   $("#results").hidden = true;
   $("#runCard").hidden = false;
@@ -560,12 +668,20 @@ async function init() {
   setupReveal();
   setupArea();
   setupSectors();
+  setupPois();
   setupWords();
   setupColumns();
   $("#runButton").addEventListener("click", startSearch);
   $("#retryButton").addEventListener("click", startSearch);
   $("#newSearch").addEventListener("click", newSearch);
   $("#csvEmpty").addEventListener("change", renderResults);
+  $("#csvNear").addEventListener("change", renderResults);
+  $$("#csvOrder button").forEach((button) =>
+    button.addEventListener("click", () => {
+      state.order = button.dataset.value;
+      renderResults();
+    })
+  );
   $$("#csvRelevance button").forEach((button) =>
     button.addEventListener("click", () => {
       state.relevance = button.dataset.value;
@@ -573,7 +689,7 @@ async function init() {
     })
   );
 
-  await Promise.all([loadCountries(), loadSectors()]);
+  await Promise.all([loadCountries(), loadSectors(), loadPois()]);
   applyI18n();
 }
 

@@ -4,6 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BusinessFinder</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap">
   <link rel="stylesheet" href="/static/styles.css">
 </head>
 <body>
@@ -58,6 +61,26 @@
             </div>
             <p class="notice" id="areaNotice" hidden></p>
             <ul class="result-list" id="areaResults"></ul>
+          </div></div>
+
+          <label class="check check-spaced">
+            <input type="checkbox" id="poiToggle">
+            <span class="check-box"></span>
+            <span data-i18n="poi.toggle"></span>
+          </label>
+
+          <div class="collapsible" id="poiPanel"><div class="collapsible-inner">
+            <p class="muted small panel-help" data-i18n="poi.help"></p>
+            <div class="search-box">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" /><path d="m13 13 4 4" /></svg>
+              <input type="search" id="poiInput" autocomplete="off" data-i18n-placeholder="poi.placeholder">
+            </div>
+            <div class="chips-block" id="poiChipsBlock" hidden>
+              <p class="field-label" data-i18n="poi.selected"></p>
+              <div class="chips" id="poiChips"></div>
+            </div>
+            <p class="notice" id="poiNotice" hidden data-i18n="poi.empty"></p>
+            <ul class="result-list" id="poiResults"></ul>
           </div></div>
         </div>
       </div>
@@ -204,6 +227,17 @@
                 <button type="button" role="radio" data-value="relevant" data-i18n="result.filter.relevant"></button>
               </div>
               <p class="segmented-hint" id="csvRelevanceHint" hidden></p>
+              <div class="near-options" id="csvNearBlock" hidden>
+                <p class="field-label" data-i18n="result.order.label"></p>
+                <div class="segmented" id="csvOrder" role="radiogroup" data-i18n-aria="result.order.label">
+                  <button type="button" role="radio" data-value="relevance" data-i18n="result.order.relevance"></button>
+                  <button type="button" role="radio" data-value="proximity" data-i18n="result.order.proximity"></button>
+                </div>
+                <label class="check small-check">
+                  <input type="checkbox" id="csvNear"><span class="check-box"></span><span data-i18n="result.near"></span>
+                </label>
+                <p class="segmented-hint" id="csvNearHint"></p>
+              </div>
               <label class="check small-check">
                 <input type="checkbox" id="csvEmpty" checked><span class="check-box"></span><span data-i18n="result.csv.empty"></span>
               </label>

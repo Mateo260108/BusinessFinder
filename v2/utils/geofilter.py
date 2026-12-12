@@ -1,6 +1,6 @@
-from proxdecay import geo_features
+from proxdecay import geo_features, haversine, poi_score
 
-poi_decay_km = {"train": 1.415, "bus": 0.78}
+acceptable_score = 0.5
 bin_width_km = 0.25
 
 phases = {
@@ -46,7 +46,7 @@ def _phase_fit(phase, g_rank, l_rank):
     return (g_rank if want_g else 1 - g_rank) + (l_rank if want_l else 1 - l_rank)
 
 
-def compute_geo_features(reference_places, pois, weights=None):
+def compute_geo_features(reference_places, weights=None):
     weights = weights or {}
     ids, items = [], []
     for place in reference_places:
@@ -64,8 +64,8 @@ def compute_geo_features(reference_places, pois, weights=None):
 
     results = geo_features(
         places=items,
-        pois={k: pois.get(k, []) for k in poi_decay_km},
-        pois_decay=poi_decay_km,
+        pois={"none": []},
+        pois_decay={"none": 1.0},
         bin_width=bin_width_km,
         unit="km",
     )
@@ -75,13 +75,10 @@ def compute_geo_features(reference_places, pois, weights=None):
 
     features = {}
     for pid, res, g, l in zip(ids, results, g_ranks, l_ranks):
-        poi = res["poi_scores"]
         features[pid] = {
             "s_global": round(res["s_global"], 4),
             "s_local": round(res["s_local"], 4),
             "phase": _classify(g, l),
-            "train_score": round(poi.get("train", 0.0), 4),
-            "bus_score": round(poi.get("bus", 0.0), 4),
             "weight": round(res["weight"], 4),
             "_g_rank": g,
             "_l_rank": l,
@@ -95,7 +92,7 @@ def apply_phase_order(places, features, phase):
         item = dict(place)
         feat = features.get(item.get("id"))
         if not feat:
-            for key in ("s_global", "s_local", "phase", "train_score", "bus_score"):
+            for key in ("s_global", "s_local", "phase"):
                 item[key] = ""
             no_coords.append(item)
             continue
@@ -104,7 +101,7 @@ def apply_phase_order(places, features, phase):
             if not key.startswith("_") and key != "weight":
                 item[key] = value
         item["_fit"] = _phase_fit(phase, feat["_g_rank"], feat["_l_rank"]) * feat["weight"]
-        item["_poi"] = feat["train_score"] + feat["bus_score"]
+        item["_poi"] = proximity_value(item)
         ordered.append(item)
 
     ordered.sort(key=lambda x: (x["_fit"], x["_poi"]), reverse=True)
@@ -112,3 +109,34 @@ def apply_phase_order(places, features, phase):
         item.pop("_fit", None)
         item.pop("_poi", None)
     return ordered + no_coords
+
+
+def proximity_value(place):
+    value = place.get("proximity")
+    return value if isinstance(value, (int, float)) else -1.0
+
+
+def nearest_poi_score(lat, lon, points, decay_km):
+    if not points:
+        return 0.0
+    distance = min(haversine(lat, lon, p[0], p[1], unit="km") for p in points)
+    if distance == 0:
+        return 1.0
+    return poi_score(distance=distance, decay=decay_km, unit="km")
+
+
+def apply_proximity(places, pois, decays):
+    for place in places:
+        lat, lon = parse_coords(place)
+        if lat is None or lon is None:
+            for key in decays:
+                place[f"near_{key}"] = ""
+            place["proximity"] = ""
+            place["near_ok"] = False
+            continue
+        scores = {key: nearest_poi_score(lat, lon, pois.get(key, []), decay) for key, decay in decays.items()}
+        for key, value in scores.items():
+            place[f"near_{key}"] = round(value, 4)
+        place["proximity"] = round(sum(scores.values()) / len(scores), 4) if scores else ""
+        place["near_ok"] = bool(scores) and all(v >= acceptable_score for v in scores.values())
+    return places
